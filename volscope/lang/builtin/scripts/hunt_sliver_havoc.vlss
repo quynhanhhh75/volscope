@@ -1,0 +1,47 @@
+// VolScope Script - hunt Sliver (Go) implants and Havoc Demon straight from RAM.
+plugin "windows.c2.SliverAndHavoc" {
+    author: "VolScope Team";
+    mitre: ["T1055", "T1071.001"];
+    auto_load: true;
+}
+
+struct HavocHeader {
+    uint32 magic @ 0x00;
+    uint32 size @ 0x04;
+    uint32 command_id @ 0x08;
+    uint32 agent_id @ 0x0C;
+}
+
+fn on_process(proc) {
+    if proc.name in ["System", "Idle", "smss.exe"] {
+        return;
+    }
+    let lang = lang_of(proc.name);
+    if lang == "Go" {
+        let hits = scan_bytes(read_pa(0, 0), "0000000000");
+        emit("HIGH", {
+            "c2": "Go-runtime process",
+            "pid": proc.pid,
+            "process": proc.name,
+            "lang": lang
+        });
+    }
+}
+
+fn on_dump(ctx) {
+    let data = read_pa(0, 1048576);
+    let hits = scan_bytes(data, "4465616442656566");
+    for idx in hits {
+        emit("CRITICAL", {
+            "c2": "Havoc Demon magic (0xDEADBEEF)",
+            "offset": hex(idx)
+        });
+    }
+    let sliver = scan_bytes(data, "736c697665722f696d706c616e74");
+    for idx in sliver {
+        emit("CRITICAL", {
+            "c2": "Sliver implant strings",
+            "offset": hex(idx)
+        });
+    }
+}

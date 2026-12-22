@@ -1,0 +1,21 @@
+// VolScope Layout - offset _EPROCESS for Windows 10 19041+ x64
+// Reference source: Vergilius Project. Add more .vls files for other builds
+// without touching core code.
+meta {
+    name: "windows.kernel.Win10x64"
+    author: "VolScope Team"
+    arch: "x64"
+    description: "Kernel profile for Windows 10 build 19041-22631"
+}
+
+profile "Win10_19041_x64" when kusd.BuildNumber >= 19041 {
+    struct _EPROCESS {
+        u64 DirectoryTableBase @ 0x28
+        u64 UniqueProcessId    @ 0x438
+        ptr64 ActiveProcessLinks @ 0x448
+        u64 InheritedFromUniqueProcessId @ 0x540
+        ptr64 Peb              @ 0x550
+        char[15] ImageFileName @ 0x5A8
+        ptr64 VadRoot          @ 0x7D8
+    }
+}

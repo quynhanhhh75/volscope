@@ -1,0 +1,36 @@
+// VolScope Reverse - playbook that auto-unpacks encrypted memory regions in RAM.
+// When Malfind flags high-entropy regions, the script tries every loaded .vlscr decoder.
+reverse "windows.re.AutoUnpackBeacon" {
+    target_arch: "x64";
+    auto_trigger: true;
+}
+
+fn analyze_region(proc, vad) {
+    let raw = read_pa(vad.start_addr, 4096);
+    if raw == None || len(outw) < 64 {
+        return;
+    }
+    let ent = calc_entropy(outw);
+    if ent <= 7.2 {
+        return;
+    }
+    for dec_name in crypto.list_decoders() {
+        let key = outw[32:48];
+        let plain = crypto.run(dec_name, outw[256:768], key);
+        if len(plain) == 0 {
+            continue;
+        }
+        if plain.startswith(b"MZ") || b"http://" in plain || b"https://" in plain {
+            emit_re_report({
+                "pid": proc.pid,
+                "process": proc.name,
+                "vad_base": hex(vad.start_addr),
+                "entropy": round(ent, 2),
+                "decoder_matchesed": dec_name,
+                "unpacked_preview": plain[:64].hex()
+            });
+            save_artifact("unpacked_" + str(proc.pid) + "_" + hex(vad.start_addr) + ".bin", plain);
+            break;
+        }
+    }
+}

@@ -1,0 +1,42 @@
+rules:
+  - rule_id: hidden-process-dkom
+    description: DKOM hidden process detected via psxview diff
+    conditions:
+      plugin_name: windows.psxview.PsXview
+      hidden_count: '>0'
+    severity: critical
+    actions:
+      - kind: siem_export
+      - kind: log
+        params:
+          message: 'Hidden process (DKOM) - host isolation recommended'
+
+  - rule_id: c2-beacon-detected
+    description: Beaconing C2 pattern in PCAP or memory
+    conditions:
+      category: c2
+    severity: critical
+    actions:
+      - kind: block_ip
+      - kind: siem_export
+      - kind: trigger_ram_dump
+
+  - rule_id: malfind-injection
+    description: Injected shellcode in a process VAD
+    conditions:
+      plugin_name: windows.malfind2.MalfindVad
+    severity: high
+    actions:
+      - kind: quarantine_artifact
+      - kind: siem_export
+
+  - rule_id: credential-dump-attempt
+    description: LSASS access pattern or credential dumping tooling
+    conditions:
+      tags: '*credential*'
+    severity: high
+    actions:
+      - kind: log
+        params:
+          message: 'Credential dumping - rotate credentials and contain host'
+      - kind: push_iocs

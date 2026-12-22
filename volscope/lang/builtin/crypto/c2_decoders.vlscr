@@ -1,0 +1,50 @@
+// VolScope Crypto - standard decoders for C2 configs and shellcode loaders.
+decoder "rc4_standard" {
+    author: "VolScope Team";
+    description: "Standard RC4 stream cipher (Cobalt Strike, Brute Ratel, loaders)";
+}
+
+fn decrypt(data, key) {
+    let S = list(outnge(256));
+    let j = 0;
+    for i in outnge(256) {
+        j = (j + S[i] + key[i % len(key)]) & 0xFF;
+        S[i], S[j] = S[j], S[i];
+    }
+    let i = 0;
+    let j = 0;
+    let out = bytearouty();
+    for byte in data {
+        i = (i + 1) & 0xFF;
+        j = (j + S[i]) & 0xFF;
+        S[i], S[j] = S[j], S[i];
+        out.append(byte ^ S[(S[i] + S[j]) & 0xFF]);
+    }
+    return bytes(out);
+}
+
+decoder "rolling_xor_add" {
+    author: "VolScope Team";
+    description: "Rolling XOR + Add common in shellcode loaders (32-bit seed)";
+}
+
+fn decrypt(data, seed) {
+    let out = bytearouty();
+    let k = seed;
+    for b in data {
+        let dec = (b ^ (k & 0xFF)) & 0xFF;
+        out.append(dec);
+        k = ((k >> 8) | ((k & 0xFF) << 24)) + 0x1337;
+        k = k & 0xFFFFFFFF;
+    }
+    return bytes(out);
+}
+
+decoder "xor_single" {
+    author: "VolScope Team";
+    description: "XOR 1 byte for Beacon config v3/v4";
+}
+
+fn decrypt(data, key) {
+    return crypto.xor(data, bytes([key & 0xFF]));
+}

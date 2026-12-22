@@ -1,0 +1,1 @@
+from volscope.integrations.windbg import WinDbgIntegration, WinDbgLaunchConfig

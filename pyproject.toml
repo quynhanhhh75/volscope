@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "volscope"
+version = "1.0.0"
+description = "VolScope - end-to-end DFIR/SOC memory forensics toolkit"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+authors = [{name = "VolScope Team", email = "volscope@example.com"}]
+keywords = ["memory forensics", "dfir", "soc", "incident response", "malware", "windows", "parser", "sarif", "stix", "misp"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+web = ["fastapi>=0.110", "uvicorn>=0.27", "python-multipart>=0.0.9", "sqlalchemy>=2.0", "websockets>=11"]
+pdf = ["reportlab>=4.0"]
+dev = ["pytest>=7.0", "pytest-cov"]
+
+[project.scripts]
+volscope = "volscope.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["volscope*"]
+exclude = ["tests*", "samples*", "scripts*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
