@@ -98,6 +98,6 @@ python -m pytest tests -q
 ```
 
 152 tests. The samples/ directory contains synthetic dumps in every supported
-format so tests run without Windows. scripts/create_real_windbg_dump.ps1 is
+format so tests run without Windows. scripts/create_windbg_dump.ps1 is
 there if you have a Windows box and want to generate a real kernel dump to
 compare against.
