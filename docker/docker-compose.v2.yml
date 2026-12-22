@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  volscope:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.v2
+    image: volscope:v2.0
+    container_name: volscope-v2
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data/dumps:/data/dumps:ro
+      - ./data/cases:/data/cases
+      - ./data/symbols:/data/symbols
+    environment:
+      - PYTHONUNBUFFERED=1
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  nginx:
+    image: nginx:alpine
+    container_name: volscope-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - volscope
+    profiles: ["with-nginx"]

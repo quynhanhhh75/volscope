@@ -1,0 +1,32 @@
+version: "3.8"
+
+services:
+  emu-core:
+    build:
+      context: ./rust-core
+    image: volscope/emu-core:latest
+    read_only: true
+    network_mode: none
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - /tmp/volscope/emu-samples:/samples:ro
+    mem_limit: 2g
+    pids_limit: 128
+
+  emu-brain:
+    build:
+      context: ./haskell-brain
+    image: volscope/emu-brain:latest
+    read_only: true
+    network_mode: none
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - emu-core
+    mem_limit: 1g
+    pids_limit: 128
